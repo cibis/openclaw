@@ -1750,6 +1750,7 @@ describe("runGatewayUpdate", () => {
     expect(result.steps.map((step) => step.name)).toContain("openclaw doctor");
     expect(doctorEnv?.OPENCLAW_UPDATE_IN_PROGRESS).toBe("1");
     expect(doctorEnv?.OPENCLAW_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE).toBe("1");
+    expect(doctorEnv?.OPENCLAW_UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS).toBe("1");
   });
 
   it("fails global npm updates when post-update doctor fails", async () => {

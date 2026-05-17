@@ -170,6 +170,8 @@ const DEFAULT_PACKAGE_NAME = "openclaw";
 const CORE_PACKAGE_NAMES = new Set([DEFAULT_PACKAGE_NAME]);
 const UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE_ENV =
   "OPENCLAW_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE";
+const UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS_ENV =
+  "OPENCLAW_UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS";
 const PREFLIGHT_TEMP_PREFIX =
   process.platform === "win32" ? "ocu-pf-" : "openclaw-update-preflight-";
 const PREFLIGHT_WORKTREE_DIRNAME = process.platform === "win32" ? "wt" : "worktree";
@@ -1319,6 +1321,7 @@ export async function runGatewayUpdate(opts: UpdateRunnerOptions = {}): Promise<
         step("openclaw doctor", doctorArgv, gitRoot, {
           OPENCLAW_UPDATE_IN_PROGRESS: "1",
           [UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE_ENV]: "1",
+          [UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS_ENV]: "1",
         }),
       );
       steps.push(doctorStep);
@@ -1480,6 +1483,7 @@ export async function runGatewayUpdate(opts: UpdateRunnerOptions = {}): Promise<
           env: {
             OPENCLAW_UPDATE_IN_PROGRESS: "1",
             [UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE_ENV]: "1",
+            [UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS_ENV]: "1",
           },
           progress,
           stepIndex: 0,

@@ -50,6 +50,8 @@ function resolveDoctorMode(cfg: OpenClawConfig): DoctorFlowMode {
 
 const UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE_ENV =
   "OPENCLAW_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE";
+const UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS_ENV =
+  "OPENCLAW_UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS";
 
 function isTruthyEnvValue(value: string | undefined): boolean {
   if (!value) {
@@ -65,7 +67,7 @@ export function shouldSkipLegacyUpdateDoctorConfigWrite(params: {
   if (!isTruthyEnvValue(params.env.OPENCLAW_UPDATE_IN_PROGRESS)) {
     return false;
   }
-  if (isTruthyEnvValue(params.env[UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE_ENV])) {
+  if (isTruthyEnvValue(params.env[UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS_ENV])) {
     return false;
   }
   return true;

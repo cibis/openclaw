@@ -145,6 +145,8 @@ const POST_CORE_UPDATE_RESULT_POLL_MS = 100;
 const PRE_UPDATE_CONFIG_SNAPSHOT_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 const UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE_ENV =
   "OPENCLAW_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE";
+const UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS_ENV =
+  "OPENCLAW_UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS";
 const SERVICE_REFRESH_PATH_ENV_KEYS = [
   "OPENCLAW_HOME",
   "OPENCLAW_STATE_DIR",
@@ -1265,6 +1267,7 @@ async function runPackageInstallUpdate(params: {
             }),
             OPENCLAW_UPDATE_IN_PROGRESS: "1",
             [UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE_ENV]: "1",
+            [UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS_ENV]: "1",
           },
           timeoutMs: params.timeoutMs,
           progress: params.progress,
@@ -1931,6 +1934,7 @@ async function maybeRestartService(params: {
         await createUpdateConfigSnapshot();
         process.env.OPENCLAW_UPDATE_IN_PROGRESS = "1";
         process.env[UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE_ENV] = "1";
+        process.env[UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS_ENV] = "1";
         try {
           const interactiveDoctor =
             process.stdin.isTTY && !params.opts.json && params.opts.yes !== true;
@@ -1942,6 +1946,7 @@ async function maybeRestartService(params: {
         } finally {
           delete process.env.OPENCLAW_UPDATE_IN_PROGRESS;
           delete process.env[UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE_ENV];
+          delete process.env[UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS_ENV];
         }
       }
     } catch (err) {
@@ -2020,8 +2025,11 @@ function withUpdateFinalizationEnv<T>(run: () => Promise<T>): Promise<T> {
   const previousUpdateInProgress = process.env.OPENCLAW_UPDATE_IN_PROGRESS;
   const previousParentSupportsDoctorConfigWrite =
     process.env[UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE_ENV];
+  const previousParentRunsPostCoreInUpdatedProcess =
+    process.env[UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS_ENV];
   process.env.OPENCLAW_UPDATE_IN_PROGRESS = "1";
   process.env[UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE_ENV] = "1";
+  process.env[UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS_ENV] = "1";
   return run().finally(() => {
     if (previousUpdateInProgress === undefined) {
       delete process.env.OPENCLAW_UPDATE_IN_PROGRESS;
@@ -2033,6 +2041,12 @@ function withUpdateFinalizationEnv<T>(run: () => Promise<T>): Promise<T> {
     } else {
       process.env[UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE_ENV] =
         previousParentSupportsDoctorConfigWrite;
+    }
+    if (previousParentRunsPostCoreInUpdatedProcess === undefined) {
+      delete process.env[UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS_ENV];
+    } else {
+      process.env[UPDATE_PARENT_RUNS_POST_CORE_IN_UPDATED_PROCESS_ENV] =
+        previousParentRunsPostCoreInUpdatedProcess;
     }
   });
 }
