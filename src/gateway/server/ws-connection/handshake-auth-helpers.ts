@@ -262,12 +262,19 @@ export function shouldSkipLocalBackendSelfPairing(params: {
   if (!isBackendClient) {
     return false;
   }
+  if (params.hasBrowserOriginHeader) {
+    return false;
+  }
   const usesSharedSecretAuth = params.authMethod === "token" || params.authMethod === "password";
+  // A valid shared secret is sufficient trust for server-to-server connections;
+  // requiring loopback locality on top blocks legitimate Docker/remote deployments.
+  if (params.sharedAuthOk && usesSharedSecretAuth) {
+    return true;
+  }
   const usesDeviceTokenAuth = params.authMethod === "device-token";
   return (
     (params.locality === "direct_local" || params.locality === "shared_secret_loopback_local") &&
-    !params.hasBrowserOriginHeader &&
-    ((params.sharedAuthOk && usesSharedSecretAuth) || usesDeviceTokenAuth)
+    usesDeviceTokenAuth
   );
 }
 
